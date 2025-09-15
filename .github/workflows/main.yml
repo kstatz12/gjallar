@@ -1,0 +1,107 @@
+name: Publish to Hex
+
+on:
+  push:
+    tags:
+      - "v*.*.*"   # e.g., v0.1.0
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish (e.g., v0.1.0)"
+        required: false
+        default: ""
+      publish_docs:
+        description: "Also publish docs to Hex?"
+        required: false
+        default: "true"
+
+jobs:
+  publish:
+    name: Publish package to Hex
+    runs-on: ubuntu-latest
+    env:
+      MIX_ENV: prod
+      # workflow_dispatch override support:
+      GITHUB_REF_NAME_OVERRIDE: ${{ github.event.inputs.tag }}
+      PUBLISH_DOCS: ${{ github.event.inputs.publish_docs }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # so we can read tags
+
+      - name: Determine tag name
+        id: tagname
+        run: |
+          if [ -n "$GITHUB_REF_NAME_OVERRIDE" ]; then
+            echo "tag=$GITHUB_REF_NAME_OVERRIDE" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Elixir/OTP
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.16.2"
+          otp-version: "26.2.5.5"
+
+      - name: Cache deps
+        uses: actions/cache@v4
+        with:
+          path: deps
+          key: ${{ runner.os }}-mix-deps-${{ hashFiles('**/mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-mix-deps-
+
+      - name: Cache _build
+        uses: actions/cache@v4
+        with:
+          path: _build
+          key: ${{ runner.os }}-mix-build-${{ hashFiles('**/mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-mix-build-
+
+      - name: Install Hex & Rebar
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+
+      - name: Install deps
+        run: mix deps.get
+
+      - name: Compile
+        run: mix compile --warnings-as-errors
+
+      - name: Verify tag matches mix.exs version
+        id: versioncheck
+        shell: bash
+        run: |
+          VERSION=$(mix run -e 'IO.puts(Mix.Project.config()[:version])')
+          TAG="${{ steps.tagname.outputs.tag }}"
+          # accept tags like v0.1.0 or 0.1.0 (normalize)
+          TAG_NOV=${TAG#v}
+          echo "mix.exs version: $VERSION"
+          echo "git tag version: $TAG_NOV"
+          if [ "$VERSION" != "$TAG_NOV" ]; then
+            echo "Version mismatch: mix.exs=$VERSION tag=$TAG_NOV"
+            exit 1
+          fi
+
+      - name: Build package (sanity check)
+        run: mix hex.build
+
+      - name: Publish package to Hex
+        env:
+          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+        run: mix hex.publish --yes
+
+      - name: Build docs (optional)
+        if: ${{ github.event_name == 'workflow_dispatch' && env.PUBLISH_DOCS == 'true' || github.event_name != 'workflow_dispatch' }}
+        run: mix docs
+
+      - name: Publish docs to Hex (optional)
+        if: ${{ github.event_name == 'workflow_dispatch' && env.PUBLISH_DOCS == 'true' || github.event_name != 'workflow_dispatch' }}
+        env:
+          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+        run: mix hex.publish docs --yes
