@@ -1,6 +1,15 @@
 # Gjallar
 
-**TODO: Add description**
+**Gjallar** is a tiny set of Mix tasks that run a polite but opinionated CI pipeline for Elixir projects:
+
+- `mix deps.get` → `mix deps.compile`
+- Code format (write or check)
+- Credo lint (optional / required / off)
+- Tests with coverage (prefers ExCoveralls; falls back to built-in `:cover` and a coverage gate)
+
+It aims to be a **thin orchestrator**: bring your own tools (ExCoveralls, Credo), and `gjallar` wires them together.
+
+---
 
 ## Installation
 
