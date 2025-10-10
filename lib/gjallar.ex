@@ -91,9 +91,13 @@ defmodule Gjallar do
   end
 
   defp start_cover_safely do
-    case :cover.start() do
-      {:error, {:already_started, _}} -> :ok
-      _ -> :ok
+    if Code.ensure_loaded?(:cover) do
+      case :cover.start() do
+        {:error, {:already_started, _}} -> :ok
+        _ -> :ok
+      end
+    else
+      :ok
     end
   end
 
