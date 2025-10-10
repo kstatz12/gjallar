@@ -27,11 +27,15 @@ defmodule Mix.Tasks.Gjallar do
     {cli, test_args} = split_args(argv)
     min = Gjallar.min_coverage(cli)
     format_mode = Gjallar.format_mode(cli)
+    credo_mode = Gjallar.credo_mode(cli)
+    credo_strict = Gjallar.credo_strict?(cli)
 
     Mix.Task.run("deps.get")
     Mix.Task.run("deps.compile")
 
     run_format(format_mode, cli)
+
+    run_credo(credo_mode, credo_strict)
 
     if Gjallar.excoveralls_available?() do
       args = ["--min-coverage", Integer.to_string(min)] ++ test_args
@@ -70,5 +74,23 @@ defmodule Mix.Tasks.Gjallar do
         else: ["--check-formatted"]
 
     Mix.Task.run("format", args)
+  end
+
+  defp run_credo(:off, _strict), do: :ok
+
+  defp run_credo(mode, strict?) when mode in [:optional, :require] do
+    if Gjallar.credo_available?() do
+      args = if strict?, do: ["--strict"], else: []
+      Mix.Task.rerun("credo", args)
+    else
+      case mode do
+        :optional ->
+          Mix.shell().info("Credo not installed; skipping (set --credo require to enforce).")
+          :ok
+
+        :require ->
+          Mix.raise("Credo is required but not available. Add {:credo, ...} to deps.")
+      end
+    end
   end
 end
