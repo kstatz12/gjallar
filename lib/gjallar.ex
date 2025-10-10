@@ -57,7 +57,7 @@ defmodule Gjallar do
   # --- Fallback coverage gate using :cover ---
   def enforce_coverage_fallback!(min) when is_integer(min) do
     start_cover_safely()
-    mods = :cover.modules()
+    mods = get_cover_mods()
 
     if mods == [] do
       Mix.raise("Coverage check failed: no cover data (did tests run with --cover?)")
@@ -72,6 +72,14 @@ defmodule Gjallar do
     Mix.shell().info("Fallback coverage: #{pct(overall)} (min #{min}%)")
     if overall < min, do: Mix.raise("Coverage gate failed: #{pct(overall)} < #{min}%")
     :ok
+  end
+
+  defp get_cover_mods() do
+    if Code.ensure_loaded?(:cover) and function_exported?(:cover, :modules, 0) do
+      :cover.modules()
+    else
+      []
+    end
   end
 
   # --- internal utils ---
