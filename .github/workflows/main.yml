@@ -22,8 +22,8 @@ permissions:
 
 env:
   # Keep Elixir/OTP versions in one place
-  ELIXIR_VERSION: "1.16.2"
-  OTP_VERSION: "26.2.5.5"
+  ELIXIR_VERSION: "1.18.3"
+  OTP_VERSION: "27.3.4"
 
 jobs:
   build:
