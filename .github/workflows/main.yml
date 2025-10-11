@@ -143,7 +143,7 @@ jobs:
       - name: Publish package to Hex
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
-        run: mix hex.publish --yes
+        run: MIX_ENV=dev mix hex.publish --yes
 
       - name: Build docs (optional)
         if: ${{ github.event_name == 'workflow_dispatch' && env.PUBLISH_DOCS == 'true' || github.event_name != 'workflow_dispatch' }}
