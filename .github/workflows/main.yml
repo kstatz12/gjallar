@@ -41,11 +41,17 @@ jobs:
           elixir-version: ${{ env.ELIXIR_VERSION }}
           otp-version: ${{ env.OTP_VERSION }}
 
-      - name: Set PROJECT_VERSION from tag (only on tag builds)
+      - name: Verify tag matches mix.exs version
         if: startsWith(github.ref, 'refs/tags/')
         run: |
+          MIX_VERSION=$(mix run -e 'IO.puts(Mix.Project.config()[:version])')
           TAG="${GITHUB_REF_NAME#v}"
-          echo "PROJECT_VERSION=$TAG" >> "$GITHUB_ENV"
+          echo "mix.exs version: $MIX_VERSION"
+          echo "git tag version: $TAG"
+          test "$MIX_VERSION" = "$TAG" || {
+          echo "Version mismatch: mix.exs=$MIX_VERSION tag=$TAG"
+          exit 1
+          }
 
       - name: Restore dependencies cache
         uses: actions/cache@v4
