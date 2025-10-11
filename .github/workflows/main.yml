@@ -153,4 +153,4 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && env.PUBLISH_DOCS == 'true' || github.event_name != 'workflow_dispatch' }}
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
-        run: mix hex.publish docs --yes
+        run: MIX_ENV=dev mix hex.publish docs --yes
