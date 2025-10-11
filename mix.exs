@@ -4,7 +4,7 @@ defmodule Gjallar.MixProject do
   def project do
     [
       app: :gjallar,
-      version: version_from_env_or_git(),
+      version: "0.2.8",
       elixir: "~> 1.18",
       coveralls: [mininum_coverage: 100],
       start_permanent: Mix.env() == :prod,
@@ -46,29 +46,5 @@ defmodule Gjallar.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false, optional: true},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false}
     ]
-  end
-
-  defp version_from_env_or_git do
-    # Prefer CI-provided env
-    case System.get_env("PROJECT_VERSION") do
-      nil ->
-        git_tag_version()
-
-      v ->
-        normalize(v)
-    end
-  end
-
-  defp git_tag_version do
-    # Works if tags are fetched (see checkout step below)
-    case System.cmd("git", ["describe", "--tags", "--abbrev=0"]) do
-      {tag, 0} -> normalize(String.trim(tag))
-      # sane fallback for e.g. source tarballs without .git
-      _ -> "0.0.0"
-    end
-  end
-
-  defp normalize(tag) do
-    tag |> String.trim_leading("v") |> String.trim()
   end
 end
