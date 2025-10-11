@@ -20,7 +20,9 @@ defmodule Mix.Tasks.Gjallar.Credo do
       args = if strict?, do: ["--strict"], else: []
       Mix.Task.rerun("credo", args)
     else
-      Mix.raise("Credo is not installed. Add {:credo, \"~> 1.7\", only: [:dev, :test], runtime: false}.")
+      Mix.raise(
+        "Credo is not installed. Add {:credo, \"~> 1.7\", only: [:dev, :test], runtime: false}."
+      )
     end
   end
 end
