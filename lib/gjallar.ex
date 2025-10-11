@@ -27,7 +27,7 @@ defmodule Gjallar do
       :write -> :write
       "write" -> :write
       "check" -> :check
-      _ -> :check
+      _ -> :write
     end
   end
 
