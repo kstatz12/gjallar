@@ -144,7 +144,7 @@ jobs:
 
       - name: Build docs (optional)
         if: ${{ github.event_name == 'workflow_dispatch' && env.PUBLISH_DOCS == 'true' || github.event_name != 'workflow_dispatch' }}
-        run: mix docs
+        run: MIX_ENV=dev mix docs
 
       - name: Publish docs to Hex (optional)
         if: ${{ github.event_name == 'workflow_dispatch' && env.PUBLISH_DOCS == 'true' || github.event_name != 'workflow_dispatch' }}
